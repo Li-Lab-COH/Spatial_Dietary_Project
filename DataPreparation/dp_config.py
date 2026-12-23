@@ -41,7 +41,7 @@ ADATA_ORIGINAL = DATA_DIR / "segmentedData_original/combined_adata.h5ad"
 GEOMETRY_GPKG = CELL_SEG_DIR / "concatenated/combined_nuclei_geometry.gpkg"
 
 ADATA_PREPARED = DATA_DIR / "segmentedData_prepared/combined_adata_prepared.h5ad"
-ZARR_OUT = DATA_DIR / "zarrFiles/fasting_segmentation.zarr"
+# Zarr outputs are per project: see project_zarr() below
 
 # Segmentation was done on the 2 um bins (see Legacy/python/segmentation/ReBinning.ipynb)
 BIN_DIR = "square_002um"
@@ -79,6 +79,27 @@ TMAS = {
                    cores={"38_CRRT": "TL", "32_RT": "TR", "34_LGIRT": "BL", "36_CRRT": "BR"}),
 }
 # Not part of this dataset: F07839 / F07840 are the CAR-T mRT TMA4 / TMA5 slides.
+
+# ----------------------------------------------------------------------------
+# Projects and exclusions (decided 2026-12-22)
+#   Model sources: ExperimentalDesign_Simone_and_Robin.docx (FID -> slide table) and
+#   RL_TMAConstruction.pdf ("MycCap Project": TMA1/2/3 mouse layout). SKO = single
+#   knockout, PTEN+/- (Report.docx).
+# ----------------------------------------------------------------------------
+EXCLUDED_TMAS = {
+    "F07833": "MycCaP TMA2 Slide#2: serial section of the same block as F07834 (same 4 mice), "
+              "so not an independent sample",
+}
+PROJECTS = {
+    "MycCaP": ["F07834", "F07835", "F07836"],
+    "SKO": ["F07837", "F07838"],
+}
+assert all(TMAS[t]["model"] == p for p, ts in PROJECTS.items() for t in ts)
+assert not set(EXCLUDED_TMAS) & {t for ts in PROJECTS.values() for t in ts}
+
+
+def project_zarr(project: str) -> Path:
+    return DATA_DIR / "zarrFiles" / f"{project}_segmentation.zarr"
 
 
 def spatial_dir(tma: str) -> Path:
