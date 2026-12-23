@@ -1,4 +1,13 @@
-SeuratAnalysis/.RData
+# OS / editor clutter
 .DS_Store
-SeuratAnalysis/.Rhistory
-SampleSpecificAnalysis/.Rhistory
+.virtual_documents/
+__pycache__/
+
+# R session files (any folder)
+**/.RData
+**/.Rhistory
+
+# Large data outputs: never commit these, they live in ../data
+*.h5ad
+*.zarr/
+*.parquet
